@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz SBC aulas 07 a 09</title>
+<meta name="claude:search" content="Quiz de estudo com 30 questões de múltipla escolha e 20 de verdadeiro ou falso sobre Knowledge Graphs, Cypher, LLMs, agentes, RAG e GraphRAG. Cada resposta mostra na hora se está certa e uma explicação. Placar fixo no topo, filtro de erradas e resultado por aula. Estilo tabela de horários suíça, preto, branco e vermelho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, de estudo, direto como uma folha de prova bem diagramada
+   IDEA: um quadro de horários suíço, onde cada questão é uma linha com número grande pendurado
+   PICTURE: o próprio quiz; placar com barra de progresso segmentada no topo
+   COLOUR and TYPE: branco, preto, vermelho no erro, verde no acerto, um cinza; Archivo larga 800 + Archivo
+   LAYOUT: margem esquerda rígida, coluna larga de numerais, régua grossa acima de cada parte */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2c2c2c);--red:#e4002b;--green:light-dark(#0a8a3e,#2ec26a);--soft:light-dark(#f4f4f4,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:120px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+header{border-top:10px solid var(--ink);padding:36px 0 20px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 10px;text-wrap:balance}
+.sub{color:var(--mut);margin:0;max-width:62ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:10px}
+.score{font-weight:800;font-stretch:112%;font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score small{font-size:14px;font-weight:600;color:var(--mut);font-stretch:100%}
+.prog{flex:1 1 220px;display:flex;gap:2px;height:10px}
+.prog i{flex:1;background:var(--line)}.prog i.c{background:var(--green)}.prog i.w{background:var(--red)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+nav.scroll{display:flex;gap:18px;padding:12px 0;white-space:nowrap}
+nav a{color:var(--ink);font-weight:600}
+section{border-top:6px solid var(--ink);margin-top:40px;padding-top:18px}
+h2{font-size:32px;line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 6px}
+.q{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.n{font-size:52px;line-height:.9;font-weight:800;font-stretch:112%;font-variant-numeric:tabular-nums}
+.q.w .n{color:var(--red)}.q.c .n{color:var(--green)}
+.tag{font-size:13px;color:var(--mut);font-weight:600}
+.txt{font-size:17px;margin:2px 0 12px;font-weight:600}
+.opts{display:grid;gap:6px}
+.vf{grid-template-columns:repeat(2,minmax(0,140px))}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:44px;padding:10px 12px;border:1px solid var(--line);background:var(--bg)}
+.opt b{flex:none;width:1.4em;font-weight:800}
+.opt:not(:disabled):hover{border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.right{border:2px solid var(--green);color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--bg));font-weight:600}
+.opt.wrong{border:2px solid var(--red);color:var(--red);text-decoration:line-through}
+.exp{margin-top:10px;padding:12px 14px;background:var(--soft);border-left:4px solid var(--ink)}
+.q.w .exp{border-left-color:var(--red)}.q.c .exp{border-left-color:var(--green)}
+.exp strong{display:block}
+.hide{display:none}
+#res{padding-bottom:60px}
+.rows{display:grid;gap:10px;max-width:640px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:12px;align-items:center}
+.row .m{height:14px;background:var(--line)}.row .m i{display:block;height:100%;background:var(--green)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-size:clamp(40px,9vw,72px);font-weight:800;font-stretch:112%;line-height:1;margin:6px 0 18px}
+@media(max-width:600px){.q{grid-template-columns:52px minmax(0,1fr);gap:0 12px}.n{font-size:32px}.row{grid-template-columns:90px minmax(0,1fr) 60px}.score{font-size:22px}}
+@media(prefers-reduced-motion:no-preference){.exp{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
+</style>
+</head>
+<body>
+<div class="wrap"><header>
+<h1>Quiz SBC: aulas 07 a 09</h1>
+<p class="sub">Knowledge Graphs e Cypher, LLMs e agentes, RAG vetorial e GraphRAG. 30 questões de múltipla escolha e 20 de verdadeiro ou falso, com explicação em cada resposta.</p>
+</header></div>
+<div class="bar"><div class="wrap">
+<div class="score" id="sc">0/0 <small>de 50</small></div>
+<div class="prog" id="pg"></div>
+<div class="ctl">
+<button class="btn" id="fw" aria-pressed="false">Só erradas</button>
+<button class="btn" id="rs">Reiniciar</button>
+</div>
+</div></div>
+<main class="wrap">
+<nav class="scroll"><a href="#me">Múltipla escolha</a><a href="#vf">Verdadeiro ou falso</a><a href="#res">Resultado</a></nav>
+<section id="me"><h2>Múltipla escolha</h2><p class="sub">Escolha uma alternativa. A resposta trava depois do clique.</p><div id="lm"></div></section>
+<section id="vf"><h2>Verdadeiro ou falso</h2><p class="sub">Antes de clicar, pense na justificativa: na prova ela é obrigatória.</p><div id="lv"></div></section>
+<section id="res"><h2>Resultado</h2><div id="rb"></div></section>
+</main>
+<script>
+{
+// QUIZ DATA START
+const A7='Aula 07 · Knowledge Graphs',A8='Aula 08 · LLMs, agentes e RAG',A9='Aula 09 · GraphRAG';
+const MC=[
+[A7,'Qual foi o lema do anúncio do Google Knowledge Graph, em 2012?',['"Data, not documents"','"Facts, not pages"','"Things, not strings"','"Entities, not links"'],2,'Amit Singhal anunciou o KG com "things, not strings": a busca passou a associar consultas a entidades identificadas, não a cadeias de caracteres. No lançamento: mais de 500 milhões de objetos e 3,5 bilhões de fatos.'],
+[A7,'Quais são os três componentes da definição de knowledge graph vista em aula?',['Entidades, relações e esquema','Nós, índices e consultas','Triplas, URIs e SPARQL','Rótulos, propriedades e Cypher'],0,'Entidades (objetos com identidade), relações nomeadas e direcionadas, e um esquema (ontologia) que dá significado aos tipos. O esquema é o que distingue um KG de um grafo de dados qualquer.'],
+[A7,'Para representar "Freddie Mercury foi membro do Queen de 1970 a 1991" em RDF puro, o que é necessário?',['Colocar start e end como propriedades da aresta','Reificar a relação: criar um nó intermediário descrito por triplas adicionais','Guardar as datas como propriedades do nó Freddie Mercury','Usar um índice global de datas'],1,'Em RDF puro um predicado não recebe propriedades; a relação vira um nó (ex.: :membership1) com várias triplas. No LPG basta uma aresta MEMBER_OF {start, end}. O RDF 1.2 (triple terms) reduz essa diferença.'],
+[A7,'O que a norma ISO/IEC 39075:2024 padronizou?',['O formato Turtle do RDF','A linguagem SPARQL 1.2','O protocolo Bolt','A linguagem GQL, para consulta a property graphs'],3,'Publicada em 12/04/2024, define a GQL (Graph Query Language), fortemente influenciada pelo Cypher. O LPG ganhou uma linguagem padronizada, algo que o RDF já tinha com o SPARQL.'],
+[A7,'Na definição formal G = (N, E, L, P) de um LPG, o que P representa?',['O conjunto de caminhos do grafo','Os pares chave-valor associados a nós e também a arestas','Os rótulos dos nós','Os predicados RDF'],1,'P associa propriedades chave-valor tanto a nós quanto a arestas (name, born, start, end). Essa é a diferença essencial em relação ao RDF, onde propriedades de relação exigem reificação.'],
+[A7,'Por que MERGE é essencial ao carregar entidades extraídas de várias fontes?',['Porque cria o elemento apenas se ele ainda não existir, evitando duplicatas','Porque apaga nós repetidos ao final da carga','Porque executa inferência OWL sobre o grafo','Porque une dois grafos em bancos diferentes'],0,'MERGE é escrita idempotente: cria só se não existir. ON CREATE SET roda só na criação, ON MATCH SET roda se o elemento já existia.'],
+[A7,'O que expressa o padrão -[*1..3]- em Cypher?',['Exatamente 3 relações em sequência','Caminhos de 1 a 3 relações encadeadas, sem fixar o número exato de saltos','No máximo 3 resultados','Uma relação com peso entre 1 e 3'],1,'É a travessia de profundidade variável. Em SQL a mesma pergunta exigiria junções recursivas; em Cypher, mudar a profundidade é mudar um número.'],
+[A7,'O que é a adjacência livre de índices (index-free adjacency)?',['Um índice B-tree sobre a tabela de arestas','Cada nó mantém referências diretas aos vizinhos, e seguir uma aresta tem custo constante','A ausência de esquema no LPG','Uma técnica de compressão de triplas'],1,'Termo de Robinson, Webber e Eifrem (2015). Sem consulta a índice global, uma BFS faz trabalho proporcional à vizinhança alcançada, não ao número de combinações.'],
+[A7,'No experimento com 5.000 pessoas e ~8 arestas de saída por nó, como crescem as linhas materializadas pelo SQL?',['Linearmente com k','Como 8^k, porque cada junção materializa todas as combinações parciais','Como log k','Permanecem constantes graças ao índice'],1,'Cada salto multiplica por ~8 (8, 64, 512, 4.089...). Só o DISTINCT final remove repetições. A travessia em grafo satura, pois o grafo é finito e cada nó é visitado no máximo uma vez.'],
+[A7,'Decidir que "F. Mercury" e "Freddie Mercury" são o mesmo nó pertence a qual etapa do ciclo de vida do KG?',['Extração','Completude','Construção (resolução de entidades)','Aplicações'],2,'A construção integra o material extraído: resolução de entidades, alinhamento de esquema e fusão de grafos. É a tarefa mais custosa (comparação ingênua O(n²)) e seus erros contaminam todas as consultas.'],
+[A7,'Qual a limitação clássica do TransE, que modela uma relação como translação h + r ≈ t?',['Não aceita relações com nome','Exige números complexos','Só funciona com RDF','Tem dificuldade com relações simétricas'],3,'Se h + r ≈ t e t + r ≈ h, então r ≈ 0. O RotatE modela relações como rotações no espaço complexo e representa simetria, antissimetria, inversão e composição.'],
+[A7,'No Codebase-Memory (Vogel et al., 2026), qual foi o compromisso observado do agente que consulta o grafo?',['Usou mais tokens, mas acertou mais','Usou ~10x menos tokens, mas teve 83% de qualidade contra 92% do agente que lê arquivos','Teve a mesma qualidade com o mesmo custo','Não conseguiu responder perguntas estruturais'],1,'O grafo guarda relações, não o texto-fonte: vence em perguntas estruturais (quem chama quem) e perde quando é preciso o código completo. Os autores apontam a arquitetura híbrida como a mais adequada.'],
+[A7,'No grafo do Queen, o que retorna MATCH (p:Person)-[r:MEMBER_OF]->(b:Band {name:"Queen"}) WHERE r.end IS NULL RETURN p.name?',['Brian May e Roger Taylor','Freddie Mercury e John Deacon','Os quatro membros','Nenhum resultado'],0,'Mercury (end 1991) e Deacon (end 1997) têm end; May e Taylor não. A consulta trata ausência de end como "nunca saiu", o que é arriscado se a data simplesmente não foi extraída (mundo aberto versus fechado).'],
+[A8,'O que o alinhamento por RLHF otimiza diretamente?',['A precisão factual das respostas','A aceitabilidade percebida pelos avaliadores, via um modelo de recompensa','O tamanho da janela de contexto','A velocidade de tokenização'],1,'Etapas: SFT, modelo de recompensa treinado com preferências humanas, otimização por RL. Melhora segurança e coesão, mas não garante veracidade.'],
+[A8,'O que faz o parâmetro de temperatura na decodificação?',['Define quantos tokens cabem no contexto','Reescala os logits antes do softmax, controlando a aleatoriedade','Escolhe sempre o token mais provável','Limita a saída aos k tokens mais prováveis'],1,'Temperatura introduz estocasticidade controlada. Top-k restringe aos k mais prováveis; top-p ao menor conjunto cuja probabilidade acumulada atinge p; a busca gulosa escolhe sempre o mais provável.'],
+[A8,'No uso de ferramentas (tool use), quem executa a função pedida?',['O próprio LLM, internamente','O provedor da API, automaticamente','A aplicação hospedeira, que devolve o resultado ao modelo','O usuário final, sempre manualmente'],2,'O modelo só emite um pedido estruturado (nome e argumentos). A aplicação executa e devolve o resultado. O campo description é o único elemento que orienta a escolha da ferramenta.'],
+[A8,'No ciclo ReAct, quem produz a Observation?',['O modelo, no mesmo passo do Thought','O ambiente, após executar a Action','O prompt de sistema','O guardrail de saída'],1,'Thought e Action vêm do modelo; a Observation vem do ambiente e é reinserida no contexto. No exemplo somar1/somar5/somar10, o resultado decorre das observações, não de cálculo mental.'],
+[A8,'O que caracteriza a divulgação progressiva (progressive disclosure) de uma Skill?',['A Skill é sempre carregada inteira no início','Só nome e descrição ficam no contexto; o conteúdo completo é carregado quando a tarefa exige','A Skill é dividida entre subagentes','O usuário revela a Skill aos poucos'],1,'Economiza janela de contexto. A analogia da disciplina: a descrição faz papel de antecedente de uma regra de produção, e as instruções, de consequente.'],
+[A8,'O Model Context Protocol (MCP) é baseado em qual tecnologia de comunicação?',['GraphQL','JSON-RPC 2.0','SOAP','Bolt'],1,'Protocolo aberto cliente-servidor sobre JSON-RPC 2.0. Primitivas do servidor: Tools, Resources e Prompts. Do cliente: Elicitation.'],
+[A8,'Qual a similaridade de cosseno entre a = (1, 0, 1) e b = (1, 1, 1)?',['0,500','0,707','1,000','0,816'],3,'a·b = 2; |a| = √2; |b| = √3. 2 / (√2·√3) = 2 / 2,449 ≈ 0,816. A medida ignora módulos, só considera a direção.'],
+[A8,'Com trechos de 500 caracteres e sobreposição de 100, quais são os intervalos para um texto de 1.300 caracteres?',['[0,500), [500,1000), [1000,1300)','[0,500), [400,900), [800,1300)','[0,400), [400,800), [800,1300)','[0,600), [500,1100), [1000,1300)'],1,'Passo = 500 - 100 = 400. Cada trecho repete os últimos 100 caracteres do anterior, para não perder um fato que caia na fronteira.'],
+[A8,'Na fusão RRF (1/(60+posição)), a busca lexical retornou c5, c2, c8 e a vetorial c2, c8, c1. Qual a ordem final?',['c2, c8, c5, c1','c5, c2, c8, c1','c2, c5, c8, c1','c8, c2, c1, c5'],0,'c2 = 1/62 + 1/61 ≈ 0,0325; c8 = 1/63 + 1/62 ≈ 0,0320; c5 = 1/61 ≈ 0,0164; c1 = 1/63 ≈ 0,0159. Aparecer nas duas listas pesa mais que liderar uma só.'],
+[A8,'Na formulação de Lewis et al. (2020), o RAG combina quais duas memórias?',['Memória de curto e de longo prazo','Memória paramétrica (pesos) e não paramétrica (índice de documentos)','Cache e banco relacional','Memória de trabalho e base de regras'],1,'A memória não paramétrica é atualizável sem retreinar. Requisito: usar o mesmo modelo de embedding na indexação e na consulta.'],
+[A8,'Na correspondência SBC clássico versus RAG, o que faz o papel de motor de inferência?',['O vector store','A busca por similaridade','O LLM condicionado ao contexto','A reindexação do corpus'],2,'Base de conhecimento = corpus indexado; recuperação = similaridade vetorial; explicabilidade = trechos citados; memória de trabalho = contexto montado para cada chamada.'],
+[A9,'No GraphRAG, qual passa a ser a unidade recuperada?',['O trecho de texto','O documento inteiro','O subgrafo','O embedding da pergunta'],2,'GraphRAG é RAG em que a base de recuperação é, ou inclui, um KG. Recuperam-se entidades conectadas em vez de texto parecido com a pergunta.'],
+[A9,'"Quantos dias separam a entrega do MP1 da entrega do MP2?" pertence a qual classe de pergunta?',['Local','Multi-hop','Agregação global','Nenhuma: é conhecimento paramétrico'],1,'Exige encadear duas datas de trechos diferentes e calcular a diferença: a resposta não está em trecho algum. Local cabe num trecho; agregação global exige visão do corpus inteiro.'],
+[A9,'Na proposta de Edge et al. (2024), qual algoritmo detecta comunidades para a busca global?',['PageRank Personalizado','Leiden','Dijkstra','k-means'],1,'Leiden aperfeiçoa o Louvain e garante comunidades conectadas. O LLM pré-gera sumários por comunidade, e a busca global faz map-reduce sobre eles. PageRank Personalizado é a ideia do HippoRAG.'],
+[A9,'Segundo o roadmap de Pan et al., qual família o GraphRAG aplica na fase de indexação?',['KG-enhanced LLMs','LLMs + KGs sinérgicos','LLM-augmented KGs: o modelo constrói o grafo','Nenhuma das três'],2,'Na indexação o LLM extrai o grafo (família 2); na consulta o grafo fundamenta o LLM (família 1, KG-enhanced LLMs). Relação circular: o modelo constrói o grafo que depois o restringe.'],
+[A9,'O que são os gleanings no pipeline de extração?',['Sumários de comunidades','Rodadas extras em que o LLM verifica se faltou entidade e extrai de novo','Regras determinísticas de normalização','Âncoras da busca local'],1,'Aumentam a revocação (recall) e multiplicam o custo de indexação. Recomenda-se de 1 a 3 rodadas, monitorando o ganho marginal.'],
+[A9,'Na correspondência com a arquitetura clássica de sistemas especialistas, o que é a memória de trabalho no GraphRAG?',['O grafo completo com proveniência','A extração e o refinamento com LLM','O subgrafo recuperado e o contexto da consulta','A interface de chat'],2,'Base de conhecimento = grafo e corpus; motor de inferência = travessia/Cypher + LLM; aquisição = extração com LLM; explicação = cadeia de relações com evidências citadas.']
+];
+const VF=[
+[A7,'Em um banco LPG como o Memgraph, regras que derivam fatos novos são aplicadas pelo próprio banco, de forma equivalente ao reasoner OWL.',false,'A inferência no LPG é limitada: o banco não deduz a partir de regras formais. Regras de negócio precisam ser programadas na aplicação.'],
+[A7,'A linguagem Cypher foi criada pela Neo4j em 2011 e influenciou fortemente a GQL.',true,'Cypher é declarativa, de casamento de padrões em ASCII, criada pela Neo4j em 2011. A GQL (ISO/IEC 39075:2024) foi fortemente influenciada por ela.'],
+[A7,'O Wikidata foi lançado em 2007, junto com a DBpedia e o Freebase.',false,'DBpedia e Freebase são de 2007. O Wikidata foi lançado em 29/10/2012. Em 2014 o Google anunciou o fim do Freebase e a migração do conteúdo para o Wikidata.'],
+[A7,'Em grafos nativos, seguir uma aresta tem custo constante, sem consulta a um índice global.',true,'É a adjacência livre de índices: cada nó guarda referências diretas aos vizinhos.'],
+[A7,'Até cerca de três saltos, SQL e travessia em grafo têm desempenho próximo; a divergência aparece em profundidades maiores.',true,'Em escala logarítmica as curvas ficam próximas até ~3 saltos. Depois o SQL cresce como 8^k e o grafo satura. Para poucas junções e dados tabulares, o relacional segue adequado.'],
+[A8,'Cada chamada a um LLM é independente (stateless); a continuidade da conversa depende de a aplicação reenviar o histórico.',true,'Histórico, memória e contexto são responsabilidade do programa que chama o modelo, por exemplo reenviando as mensagens assistant anteriores.'],
+[A8,'Com busca gulosa, a mesma entrada pode produzir saídas diferentes em execuções distintas.',false,'A busca gulosa é determinística: sempre escolhe o token de maior probabilidade. A variação vem de amostragem (temperatura, top-k, top-p).'],
+[A8,'Em um RAG, pode-se indexar com um modelo de embedding e codificar perguntas com outro, desde que as dimensões sejam iguais.',false,'Dimensão igual não garante o mesmo espaço vetorial. O mesmo modelo deve ser usado na indexação e na consulta.'],
+[A8,'Um texto em português tende a consumir mais tokens que sua tradução em inglês.',true,'A maioria dos tokenizadores é otimizada para o inglês, o que afeta custo e ocupação da janela de contexto.'],
+[A8,'Em perguntas multi-hop, aumentar o k do recuperador resolve a falha do RAG vetorial.',false,'Mais k traz mais trechos isolados, sem as relações entre eles, além de mais custo e ruído. Falta estrutura relacional explícita, que é o que o grafo oferece.'],
+[A8,'A instrução "se a resposta não estiver no contexto, diga que não sabe" é a defesa de menor custo contra alucinação no RAG.',true,'É uma restrição explícita sobre o motor neural, colocada na instrução do prompt aumentado.'],
+[A8,'Um subagente compartilha exatamente o mesmo contexto do agente principal.',false,'Subagente é uma nova instância do laço agêntico com contexto próprio e isolado; devolve o resultado ao principal. Indicado para tarefas independentes e paralelas.'],
+[A8,'O AGENTS.md vale apenas para um tipo específico de tarefa, enquanto uma Skill vale para toda tarefa do projeto.',false,'É o inverso: AGENTS.md vale para toda tarefa do repositório; a Skill vale para um tipo de tarefa e é carregada sob demanda.'],
+[A8,'Guardrails controlam o comportamento do LLM alterando seus pesos.',false,'Guardrails validam entradas, saídas e chamadas de ferramentas em tempo de execução, sem modificar os pesos (regras, classificadores, LLM como juiz, checagem de esquema).'],
+[A9,'O GraphRAG desloca o custo da consulta para a indexação.',true,'Indexar exige ao menos uma chamada de LLM por trecho, mais gleanings, resolução e sumários. Em troca, a busca local fica barata. No RAG vetorial é o contrário.'],
+[A9,'A busca global do GraphRAG ancora a pergunta em entidades e expande k saltos.',false,'Isso é a busca local. A global não tem âncora: faz map-reduce sobre os sumários das comunidades, com custo alto por consulta.'],
+[A9,'Se nenhuma entidade da pergunta casar com um nó do grafo, a busca local recorre ao RAG vetorial.',true,'É o fallback (degradação controlada), típico de arquiteturas híbridas.'],
+[A9,'Na camada com LLM do refinamento, o modelo recebe apenas a lista de nomes de entidades para agrupar aliases.',true,'Normalização, sinônimos de relações, inversão (FUNDADA_POR para FUNDOU) e deduplicação ficam na camada determinística. O princípio: não usar LLM no que regras resolvem.'],
+[A9,'Como cada aresta traz evidência literal e fonte, as respostas do GraphRAG são necessariamente verdadeiras.',false,'Uma tripla errada vira fato com aparência de veracidade; fusões indevidas criam fatos falsos. A proveniência torna a resposta auditável, não infalível.'],
+[A9,'Sem resolução de entidades, "Cactus" e "Cactus Data" viram nós distintos e a travessia multi-hop pode ser interrompida.',true,'A consulta por ex-funcionários da Cactus Data perderia Larissa Cavalcanti (ligada a "Cactus"), devolvendo resposta incompleta sem nenhum aviso.']
+];
+// QUIZ DATA END
+const KEY='quiz-sbc-0709';let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const L='ABCD';
+const card=(id,n,tag,q,opts,vf)=>`<div class="q" id="${id}"><div class="n">${n}</div><div><div class="tag">${tag}</div><p class="txt">${q}</p><div class="opts${vf?' vf':''}">${opts}</div><div class="exp hide"></div></div></div>`;
+document.getElementById('lm').innerHTML=MC.map((x,i)=>card('m'+i,i+1,x[0],x[1],x[2].map((o,j)=>`<button class="opt" data-q="m${i}" data-v="${j}"><b>${L[j]}</b><span>${o}</span></button>`).join(''))).join('');
+document.getElementById('lv').innerHTML=VF.map((x,i)=>card('v'+i,i+1,x[0],x[1],['Verdadeiro','Falso'].map((o,j)=>`<button class="opt" data-q="v${i}" data-v="${j}"><b>${'VF'[j]}</b><span>${o}</span></button>`).join(''),1)).join('');
+const info=id=>{const i=+id.slice(1);if(id[0]=='m'){const x=MC[i];return{a:x[3],e:x[4],aula:x[0],p:'me'}}const x=VF[i];return{a:x[2]?0:1,e:x[3],aula:x[0],p:'vf'}};
+const ids=[...MC.map((_,i)=>'m'+i),...VF.map((_,i)=>'v'+i)];
+function paint(id){const el=document.getElementById(id),v=st[id],{a,e}=info(id),ex=el.querySelector('.exp'),bs=el.querySelectorAll('.opt');
+el.classList.remove('w','c');bs.forEach(b=>{b.disabled=v!==undefined;b.classList.remove('right','wrong')});
+if(v===undefined){ex.classList.add('hide');return}
+bs[a].classList.add('right');if(v!==a){bs[v].classList.add('wrong');el.classList.add('w')}else el.classList.add('c')
+ex.innerHTML=`<strong>${v===a?'Correto.':'Incorreto. Resposta: '+bs[a].querySelector('span').textContent+'.'}</strong>${e}`;ex.classList.remove('hide')}
+function tally(){let c=0,n=0;const by={};
+document.getElementById('pg').innerHTML=ids.map(id=>{const {a,aula}=info(id),v=st[id];by[aula]=by[aula]||[0,0,0];by[aula][2]++;if(v===undefined)return'<i></i>';n++;by[aula][1]++;if(v===a){c++;by[aula][0]++;return'<i class="c"></i>'}return'<i class="w"></i>'}).join('');
+document.getElementById('sc').innerHTML=`${c}/${n} <small>de ${ids.length}</small>`;
+const pct=n?Math.round(c/n*100):0;
+document.getElementById('rb').innerHTML=n?`<div class="big">${pct}%</div><p class="sub">${c} acertos em ${n} respondidas${n<ids.length?`, faltam ${ids.length-n}`:''}.</p><div class="rows" style="margin-top:18px">${Object.entries(by).map(([k,[ok,r,t]])=>`<div class="row"><span>${k.split(' · ')[0]}</span><div class="m"><i style="width:${r?ok/r*100:0}%"></i></div><span>${ok}/${r}</span></div>`).join('')}</div>`:'<p class="sub">Responda algumas questões para ver o desempenho por aula.</p>'}
+document.addEventListener('click',ev=>{const b=ev.target.closest('.opt');if(!b||b.disabled)return;st[b.dataset.q]=+b.dataset.v;save();paint(b.dataset.q);tally();applyF()});
+const fw=document.getElementById('fw');
+function applyF(){const on=fw.getAttribute('aria-pressed')=='true';ids.forEach(id=>{const v=st[id];document.getElementById(id).classList.toggle('hide',on&&(v===undefined||v===info(id).a))})}
+fw.onclick=()=>{fw.setAttribute('aria-pressed',fw.getAttribute('aria-pressed')=='true'?'false':'true');applyF()};
+document.getElementById('rs').onclick=()=>{st={};save();ids.forEach(paint);tally();fw.setAttribute('aria-pressed','false');applyF();scrollTo(0,0)};
+ids.forEach(paint);tally();
+}
+</script>
+</body>
+</html>
